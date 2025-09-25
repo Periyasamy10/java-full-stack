@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Auth App</title>
+  <style>
+    body { font-family: Arial, sans-serif; display:flex; gap:40px; padding:40px; }
+    form { border:1px solid #ddd; padding:20px; width:300px; border-radius:8px; }
+    input{ display:block; margin-bottom:10px; width:100%; padding:8px; }
+    button{ padding:8px 12px; }
+    .msg { margin-top:10px; color:green; }
+    .err { color:red; }
+  </style>
+</head>
+<body>
+  <form id="registerForm">
+    <h3>Register</h3>
+    <input id="ruser" placeholder="username" />
+    <input id="rpass" type="password" placeholder="password" />
+    <button type="submit">Register</button>
+    <div id="rmsg" class="msg"></div>
+  </form>
+
+  <form id="loginForm">
+    <h3>Login</h3>
+    <input id="luser" placeholder="username" />
+    <input id="lpass" type="password" placeholder="password" />
+    <button type="submit">Login</button>
+    <div id="lmsg" class="msg"></div>
+  </form>
+
+<script>
+const base = (window.BACKEND_URL) ? window.BACKEND_URL : "http://backend:8080/api/auth";
+
+document.getElementById('registerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('ruser').value;
+  const password = document.getElementById('rpass').value;
+  const res = await fetch(base + '/register', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username, password})
+  });
+  const data = await res.json();
+  const el = document.getElementById('rmsg');
+  el.textContent = data.message || JSON.stringify(data);
+  el.className = data.success ? 'msg' : 'err';
+});
+
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const username = document.getElementById('luser').value;
+  const password = document.getElementById('lpass').value;
+  const res = await fetch(base + '/login', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({username, password})
+  });
+  const data = await res.json();
+  const el = document.getElementById('lmsg');
+  el.textContent = data.message || JSON.stringify(data);
+  el.className = data.success ? 'msg' : 'err';
+});
+</script>
+</body>
+</html>
